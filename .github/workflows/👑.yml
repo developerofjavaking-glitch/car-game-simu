@@ -1,0 +1,78 @@
+name: Build Velocity Simulator (Windows EXE & Android APK)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  # যদি project.godot রিপোর মূল (root) ফোল্ডারে থাকে তবে "." রাখুন।
+  # আর যদি VelocitySimulator ফোল্ডারের ভেতরে থাকে তবে "VelocitySimulator" লিখুন।
+  PROJECT_DIR: .
+
+jobs:
+  build-windows:
+    name: Build Windows EXE
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.5.2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify project directory
+        run: test -f "$PROJECT_DIR/project.godot"
+
+      - name: Create build directory
+        run: mkdir -p "$PROJECT_DIR/build/windows"
+
+      - name: Export Windows EXE
+        run: |
+          godot --headless \
+            --path "$PROJECT_DIR" \
+            --export-release "Windows Desktop" \
+            "build/windows/VelocitySimulator.exe"
+
+      - name: Package Windows build as ZIP
+        run: |
+          cd "$PROJECT_DIR/build/windows"
+          zip -r "$GITHUB_WORKSPACE/VelocitySimulator-Windows.zip" .
+
+      - name: Upload Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VelocitySimulator-Windows-PC
+          path: VelocitySimulator-Windows.zip
+          if-no-files-found: error
+
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.5.2
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify project directory
+        run: test -f "$PROJECT_DIR/project.godot"
+
+      - name: Create build directory
+        run: mkdir -p "$PROJECT_DIR/build/android"
+
+      - name: Export Android Debug APK
+        run: |
+          godot --headless \
+            --path "$PROJECT_DIR" \
+            --export-debug "Android" \
+            "build/android/VelocitySimulator.apk"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VelocitySimulator-Android-APK
+          path: ${{ env.PROJECT_DIR }}/build/android/VelocitySimulator.apk
+          if-no-files-found: error
