@@ -1,4 +1,4 @@
-name: Build Velocity Simulator (Windows EXE & Android APK)
+name: Build & Release Velocity Simulator
 
 on:
   push:
@@ -6,9 +6,24 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
-  PROJECT_DIR: . # project.godot যদি VelocitySimulator/ ফোল্ডারের ভেতরে থাকে, তবে এখানে VelocitySimulator লিখুন
+  PROJECT_DIR: . # project.godot যদি VelocitySimulator/ ফোল্ডারের ভেতরে থাকে, তবে VelocitySimulator লিখুন
   GODOT_VERSION: "4.5.2"
+
+  # এখানেই আপনার Release এর Tag, Title এবং Note সেট করুন
+  RELEASE_TAG: "v2.1"
+  RELEASE_TITLE: "Velocity Simulator v2.1"
+  RELEASE_NOTES: |
+    ## Velocity Simulator v2.1
+    - Android APK (arm64-v8a)
+    - Windows PC build (`.exe`, `.zip`, `.rar`)
+
+    ### Control
+    - **Mobile:** Joystick, RUN, JUMP, PUNCH, CAR/EXIT
+    - **PC:** WASD, Shift, Space/F, E, Esc
 
 jobs:
   build-windows:
@@ -49,16 +64,11 @@ jobs:
             --export-release "Windows Desktop" \
             "build/windows/VelocitySimulator.exe"
 
-      - name: Package Windows build as ZIP
-        run: |
-          cd "$PROJECT_DIR/build/windows"
-          zip -r "$GITHUB_WORKSPACE/VelocitySimulator-Windows.zip" .
-
       - name: Upload Windows EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VelocitySimulator-Windows-PC
-          path: VelocitySimulator-Windows.zip
+          name: windows-exe
+          path: ${{ env.PROJECT_DIR }}/build/windows/VelocitySimulator.exe
           if-no-files-found: error
 
   build-android:
@@ -102,6 +112,46 @@ jobs:
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VelocitySimulator-Android-APK
+          name: android-apk
           path: ${{ env.PROJECT_DIR }}/build/android/VelocitySimulator.apk
           if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: [build-windows, build-android]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Windows EXE artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-exe
+          path: release-files
+
+      - name: Download Android APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: release-files
+
+      - name: Create ZIP and RAR archives
+        run: |
+          sudo add-apt-repository -y multiverse
+          sudo apt-get update
+          sudo apt-get install -y zip rar
+          cd release-files
+          zip -r VelocitySimulator-Windows.zip VelocitySimulator.exe
+          rar a VelocitySimulator-Windows.rar VelocitySimulator.exe
+          ls -lh
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TITLE }}
+          body: ${{ env.RELEASE_NOTES }}
+          files: |
+            release-files/VelocitySimulator.apk
+            release-files/VelocitySimulator.exe
+            release-files/VelocitySimulator-Windows.zip
+            release-files/VelocitySimulator-Windows.rar
