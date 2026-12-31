@@ -7,9 +7,8 @@ on:
   workflow_dispatch:
 
 env:
-  # যদি project.godot রিপোর মূল (root) ফোল্ডারে থাকে তবে "." রাখুন।
-  # আর যদি VelocitySimulator ফোল্ডারের ভেতরে থাকে তবে "VelocitySimulator" লিখুন।
-  PROJECT_DIR: .
+  PROJECT_DIR: . # project.godot যদি VelocitySimulator/ ফোল্ডারের ভেতরে থাকে, তবে এখানে VelocitySimulator লিখুন
+  GODOT_VERSION: "4.5.2"
 
 jobs:
   build-windows:
@@ -21,6 +20,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Godot templates & config
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.config/
+          if [ "$HOME" != "/root" ]; then
+            if [ -d /root/.config/godot ]; then
+              rm -rf ~/.config/godot
+              mv /root/.config/godot ~/.config/godot
+            fi
+            if [ -d "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ]; then
+              rm -rf ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+              mv "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ~/.local/share/godot/export_templates/
+            fi
+          fi
 
       - name: Verify project directory
         run: test -f "$PROJECT_DIR/project.godot"
@@ -56,6 +70,21 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Godot templates & config
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.config/
+          if [ "$HOME" != "/root" ]; then
+            if [ -d /root/.config/godot ]; then
+              rm -rf ~/.config/godot
+              mv /root/.config/godot ~/.config/godot
+            fi
+            if [ -d "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ]; then
+              rm -rf ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+              mv "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" ~/.local/share/godot/export_templates/
+            fi
+          fi
 
       - name: Verify project directory
         run: test -f "$PROJECT_DIR/project.godot"
