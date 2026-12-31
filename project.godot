@@ -1,0 +1,51 @@
+config_version=5
+
+[application]
+config/name="Velocity Simulator"
+config/icon="res://icon.png"
+boot_splash/image="res://splash.png"
+boot_splash/bg_color=Color(0.05, 0.08, 0.13, 1)
+boot_splash/fullsize=false
+config/quit_on_go_back=false
+run/main_scene="res://scenes/lobby.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+
+[autoload]
+G="*res://scripts/globals.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+
+[physics]
+common/physics_ticks_per_second=45
+
+[shader_globals]
+
+night={
+"type": "float",
+"value": 0.0
+}
+ssr_steps={
+"type": "float",
+"value": 12.0
+}
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+
+[importer_defaults]
+
+texture={
+"compress/mode": 1,
+"compress/lossy_quality": 0.86,
+"mipmaps/generate": true
+}
